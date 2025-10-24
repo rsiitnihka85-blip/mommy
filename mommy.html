@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Silly Little Game</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style for the heart element */
+        #heart {
+            position: absolute;
+            font-size: 50px; /* Make the heart big and clickable */
+            cursor: pointer;
+            user-select: none; /* Prevent text selection */
+            transition: all 0.1s ease-out; /* Smooth movement */
+        }
+        /* A little bounce animation for the modal */
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-content {
+            animation: bounce-in 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-300 via-purple-300 to-indigo-400 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Game Container -->
+    <div class="bg-white w-full max-w-lg p-6 sm:p-8 rounded-2xl shadow-2xl text-center">
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">A Silly Game for My Favorite Person!</h1>
+        <p class="text-lg text-gray-600 mb-6">Click the heart 10 times to win a prize!</p>
+        
+        <!-- Score Display -->
+        <div class="bg-pink-100 border-2 border-pink-300 rounded-lg p-3 mb-6">
+            <span class="text-xl font-semibold text-pink-700">Hearts Caught: </span>
+            <span id="score-display" class="text-xl font-bold text-pink-800">0 / 10</span>
+        </div>
+
+        <!-- Game Area -->
+        <div id="game-area" class="relative w-full h-64 sm:h-80 bg-gray-100 rounded-lg border-4 border-dashed border-gray-300 overflow-hidden">
+            <!-- The heart to click -->
+            <div id="heart">❤️</div>
+        </div>
+    </div>
+
+    <!-- Modal for the silly message and photo (hidden by default) -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="modal-content bg-white p-6 sm:p-8 rounded-2xl shadow-2xl text-center max-w-md w-full relative">
+            <h2 class="text-3xl sm:text-4xl font-bold text-purple-700 mb-4">YOU WON!</h2>
+            <p class="text-lg sm:text-xl text-gray-700 mb-6">
+                ...but let's be real, you already won my heart, you silly goose! 💖
+            </p>
+            
+            <!-- 
+              !!! IMPORTANT !!!
+              This is where you put your photo.
+              1. Put your 'mommy.jpg' file in the SAME folder as this HTML file.
+              2. Change the 'src' attribute below from the placeholder to just "mommy.jpg".
+              
+              FROM: src="https://placehold.co/400x400/FF69B4/FFFFFF?text=Put+'mommy.jpg'+here!"
+              TO:   src="mommy.jpg"
+            -->
+            <img id="silly-photo" 
+                 src="mommy.jpg" 
+                 alt="A very silly and lovely person" 
+                 class="rounded-lg w-full max-w-xs mx-auto mb-6 border-4 border-pink-300 shadow-lg"
+                 onerror="this.src='https://placehold.co/400x400/FF69B4/FFFFFF?text=Photo+Missing!+(oops)'; this.alt='Placeholder image, the real one is missing!'">
+
+            <button id="close-button" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-md transition duration-200 ease-in-out transform hover:scale-105">
+                Play Again?
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Get all the elements we need
+        const gameArea = document.getElementById('game-area');
+        const heart = document.getElementById('heart');
+        const scoreDisplay = document.getElementById('score-display');
+        const modal = document.getElementById('modal');
+        const closeButton = document.getElementById('close-button');
+
+        let score = 0;
+        const winScore = 10;
+
+        // Function to move the heart to a random position
+        function moveHeart() {
+            // Get the dimensions of the game area
+            const areaRect = gameArea.getBoundingClientRect();
+            // Get the dimensions of the heart
+            const heartRect = heart.getBoundingClientRect();
+
+            // Calculate max random positions
+            const maxX = areaRect.width - heartRect.width;
+            const maxY = areaRect.height - heartRect.height;
+
+            // Generate random positions, ensuring it's not too close to the edge
+            const randomX = Math.max(0, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(0, Math.floor(Math.random() * maxY));
+
+            // Apply the new position
+            heart.style.left = `${randomX}px`;
+            heart.style.top = `${randomY}px`;
+        }
+
+        // Event listener for clicking the heart
+        heart.addEventListener('click', () => {
+            score++;
+            scoreDisplay.textContent = `${score} / ${winScore}`;
+
+            // Add a little "pop" effect on click
+            heart.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                heart.style.transform = 'scale(1)';
+            }, 100);
+
+            // Check for win condition
+            if (score >= winScore) {
+                // Show the modal
+                modal.classList.remove('hidden');
+                // Hide the heart from the game area
+                heart.style.display = 'none';
+            } else {
+                // Move the heart to a new spot
+                moveHeart();
+            }
+        });
+
+        // Event listener for the close/play again button
+        closeButton.addEventListener('click', () => {
+            // Hide the modal
+            modal.classList.add('hidden');
+            // Reset the score
+            score = 0;
+            scoreDisplay.textContent = `${score} / ${winScore}`;
+            // Show the heart again
+            heart.style.display = 'block';
+            // Move the heart to start the game over
+            moveHeart();
+        });
+
+        // Initial placement of the heart
+        // Wait for the page to be fully laid out before moving the heart
+        window.addEventListener('load', moveHeart);
+
+    </script>
+</body>
+</html>
