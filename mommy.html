@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Silly Site</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* A little bounce animation for the modal */
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .modal-content {
+            animation: bounce-in 0.3s ease-out;
+        }
+
+        /* Style for the heart element (the draggable container) */
+        #heart {
+            position: absolute;
+            width: 100px; /* Adjust size of the clickable area */
+            height: 90px; /* Adjust height to match heart aspect ratio */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none; /* Prevent text selection */
+            transition: all 0.1s ease-out; /* Smooth movement */
+        }
+
+        /* Style for the image itself to be heart-shaped */
+        .heart-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* This makes the image cover the heart area */
+            
+            /* This is the clip-path for a heart shape */
+            clip-path: path("M50 88.87C26.79 73.1 0 51.64 0 31.84 0 14.54 13.53 0 31.84 0 40.52 0 49.37 3.52 50 6.63 50.63 3.52 59.48 0 68.16 0 86.47 0 100 14.54 100 31.84 100 51.64 73.21 73.1 50 88.87Z");
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-pink-300 via-purple-300 to-indigo-400 min-h-screen flex flex-col items-center justify-center p-4 py-12">
+
+    <!-- Main Wrapper for all content -->
+    <div class="w-full max-w-lg">
+
+        <!-- Main Game Container -->
+        <div class="bg-white w-full p-6 sm:p-8 rounded-2xl shadow-2xl text-center">
+            <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2">A Silly Game for My Favorite Person!</h1>
+            <p class="text-lg text-gray-600 mb-6">Click the heart 10 times to win a prize!</p>
+            
+            <!-- Score Display -->
+            <div class="bg-pink-100 border-2 border-pink-300 rounded-lg p-3 mb-6">
+                <span class="text-xl font-semibold text-pink-700">Hearts Caught: </span>
+                <span id="score-display" class="text-xl font-bold text-pink-800">0 / 10</span>
+            </div>
+
+            <!-- Game Area -->
+            <div id="game-area" class="relative w-full h-64 sm:h-80 bg-gray-100 rounded-lg border-4 border-dashed border-gray-300 overflow-hidden">
+                <!-- The heart to click (with your image) -->
+                <div id="heart">
+                    <img src="mommy.jpg" alt="My heart image" class="heart-image">
+                </div>
+            </div>
+        </div>
+        
+        <!-- =================================== -->
+        <!-- NEW: Official Complaint Box Container -->
+        <!-- =================================== -->
+        <div class="bg-white w-full p-6 sm:p-8 rounded-2xl shadow-2xl text-center mt-8">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Official Complaint Portal</h2>
+            <p class="text-gray-600 mb-6">Please log any and all grievances below.</p>
+            
+            <form id="complaint-form" class="space-y-4">
+                <textarea id="complaint-text" 
+                          class="w-full p-3 h-32 border border-gray-300 rounded-lg focus:ring-2 focus:ring-pink-500 focus:border-transparent transition" 
+                          placeholder="Example: 'He never shares the covers...'">
+                </textarea>
+                
+                <button type="submit" id="submit-complaint" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-md transition duration-200 ease-in-out transform hover:scale-105">
+                    Submit Grievance
+                </button>
+            </form>
+            
+            <!-- Feedback Area (hidden by default) -->
+            <div id="complaint-feedback" class="hidden mt-4 pt-4 border-t border-gray-200">
+                <p id="processing-msg" class="hidden text-lg text-blue-600 font-semibold animate-pulse">
+                    Processing your very serious complaint...
+                </p>
+                
+                <div id="result-msg" class="hidden text-lg text-gray-700 space-y-2">
+                    <!-- JS will insert result here -->
+                </div>
+                
+                <button id="reset-complaint" class="hidden w-full bg-gray-500 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded-lg text-md shadow-md transition duration-200 ease-in-out mt-4">
+                    Log Another Complaint
+                </button>
+            </div>
+        </div>
+
+    </div> <!-- End of Main Wrapper -->
+
+    <!-- Modal for the silly message and photo (hidden by default) -->
+    <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center p-4 z-50">
+        <div class="modal-content bg-white p-6 sm:p-8 rounded-2xl shadow-2xl text-center max-w-md w-full relative">
+            <h2 class="text-3xl sm:text-4xl font-bold text-purple-700 mb-4">YOU WON!</h2>
+            <p class="text-lg sm:text-xl text-gray-700 mb-6">
+                ...but let's be real, you already won my heart, you silly goose! 💖
+            </p>
+            
+            <img id="silly-photo" 
+                 src="mommy.jpg" 
+                 alt="A very silly and lovely person" 
+                 class="rounded-lg w-full max-w-xs mx-auto mb-6 border-4 border-pink-300 shadow-lg"
+                 onerror="this.src='https://placehold.co/400x400/FF69B4/FFFFFF?text=Photo+Missing!+(oops)'; this.alt='Placeholder image, the real one is missing!'">
+
+            <button id="close-button" class="w-full bg-pink-500 hover:bg-pink-600 text-white font-bold py-3 px-6 rounded-lg text-lg shadow-md transition duration-200 ease-in-out transform hover:scale-105">
+                Play Again?
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // === Game Logic ===
+        const gameArea = document.getElementById('game-area');
+        const heart = document.getElementById('heart');
+        const scoreDisplay = document.getElementById('score-display');
+        const modal = document.getElementById('modal');
+        const closeButton = document.getElementById('close-button');
+
+        let score = 0;
+        const winScore = 10;
+
+        function moveHeart() {
+            const areaRect = gameArea.getBoundingClientRect();
+            const heartRect = heart.getBoundingClientRect();
+            const maxX = areaRect.width - heartRect.width;
+            const maxY = areaRect.height - heartRect.height;
+            const randomX = Math.max(0, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(0, Math.floor(Math.random() * maxY));
+            heart.style.left = `${randomX}px`;
+            heart.style.top = `${randomY}px`;
+        }
+
+        heart.addEventListener('click', () => {
+            score++;
+            scoreDisplay.textContent = `${score} / ${winScore}`;
+            heart.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                heart.style.transform = 'scale(1)';
+            }, 100);
+
+            if (score >= winScore) {
+                modal.classList.remove('hidden');
+                heart.style.display = 'none';
+            } else {
+                moveHeart();
+            }
+        });
+
+        closeButton.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            score = 0;
+            scoreDisplay.textContent = `${score} / ${winScore}`;
+            heart.style.display = 'flex'; // Use 'flex' since the heart is a flex container
+            moveHeart();
+        });
+
+        window.addEventListener('load', moveHeart);
+
+        
+        // === NEW: Complaint Box Logic ===
+        const complaintForm = document.getElementById('complaint-form');
+        const complaintText = document.getElementById('complaint-text');
+        const submitButton = document.getElementById('submit-complaint');
+        const complaintFeedback = document.getElementById('complaint-feedback');
+        const processingMsg = document.getElementById('processing-msg');
+        const resultMsg = document.getElementById('result-msg');
+        const resetComplaintButton = document.getElementById('reset-complaint');
+
+        // Array of random rejection messages
+        const rejectionMessages = [
+            "<p class='font-bold text-red-600'>COMPLAINT REJECTED</p><p>Reason: The boyfriend in question is certified 'Too Freakin' Cute' and 'Trying His Best.' We have dispatched a virtual hug instead. Love you!</p>",
+            "<p class='font-bold text-red-600'>ERROR 404: GRIEVANCE NOT FOUND</p><p>The system has determined this complaint is invalid due to an excessively high 'Silly Goose' rating from the sender. Please try again later (or never).</p>",
+            "<p class='font-bold text-red-600'>SUBMISSION FAILED</p><p>Our servers have melted from the sheer cuteness of this relationship. Complaint cannot be processed. Have a cookie instead. 🍪</p>"
+        ];
+
+        complaintForm.addEventListener('submit', (e) => {
+            e.preventDefault(); // Stop the form from actually submitting
+            
+            const complaint = complaintText.value;
+
+            // Hide the form fields
+            complaintText.classList.add('hidden');
+            submitButton.classList.add('hidden');
+            
+            // Show the feedback container
+            complaintFeedback.classList.remove('hidden');
+            resultMsg.classList.add('hidden'); // Hide previous result
+            processingMsg.classList.remove('hidden'); // Show processing
+
+            // Fake processing time
+            setTimeout(() => {
+                // Hide processing
+                processingMsg.classList.add('hidden');
+
+                // Check if the complaint was empty
+                if (complaint.trim() === '') {
+                     resultMsg.innerHTML = "<p class='font-bold text-red-600'>COMPLAINT REJECTED</p><p>You can't submit an empty complaint! At least *try* to think of something I do wrong, you silly goose.</p>";
+                } else {
+                    // Pick a random rejection message
+                    const randomMsg = rejectionMessages[Math.floor(Math.random() * rejectionMessages.length)];
+                    resultMsg.innerHTML = randomMsg;
+                }
+                
+                // Show the result and the 'reset' button
+                resultMsg.classList.remove('hidden');
+                resetComplaintButton.classList.remove('hidden');
+
+            }, 2500); // 2.5 second delay
+        });
+        
+        // Listener for the 'Log Another' button
+        resetComplaintButton.addEventListener('click', () => {
+            // Hide the feedback area
+            complaintFeedback.classList.add('hidden');
+            processingMsg.classList.add('hidden');
+            resultMsg.classList.add('hidden');
+            resetComplaintButton.classList.add('hidden');
+            
+            // Show the form fields again
+            complaintText.classList.remove('hidden');
+            submitButton.classList.remove('hidden');
+            
+            // Clear the old text
+            complaintText.value = '';
+        });
+
+    </script>
+</body>
+</html>
